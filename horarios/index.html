@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horários | Matheus Motos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,500;1,500;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+/* Mesma identidade da página de links: preto, vermelho #e30613, branco; Saira itálico.
+   Página simples: logo, título, status "aberto agora", lista dos 7 dias, botões de voltar e como chegar. */
+:root{color-scheme:dark;--panel:#141414;--line:#2a2a2a;--ink:#f5f5f5;--mute:#a3a3a3;--red:#e30613;--red-d:#b4040f}
+*{box-sizing:border-box;min-width:0}
+html{min-height:100%;background:#070707;overflow-x:hidden}
+body{min-height:100vh;margin:0;color:var(--ink);font:400 16px/1.5 Saira,system-ui,sans-serif;display:flex;flex-direction:column;
+  background:linear-gradient(0deg,#9b0510 0%,#6a040c 18%,#3a0307 40%,#170204 65%,#070707 90%)}
+.flag{height:12px;background:conic-gradient(#f5f5f5 25%,#111 0 50%,#f5f5f5 0 75%,#111 0) 0 0/12px 12px}
+.top{height:4px;background:var(--red)}
+main{flex:1;width:100%;max-width:480px;margin:0 auto;padding:24px 20px 40px;text-align:center}
+.logo{display:block;width:min(72%,260px);height:auto;margin:6px auto 18px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+h1{margin:0;font:italic 900 clamp(24px,7vw,30px)/1.1 Saira,sans-serif;text-transform:uppercase}
+.status{display:inline-flex;align-items:center;gap:8px;margin:12px 0 20px;padding:6px 14px;border:1px solid var(--line);background:rgba(0,0,0,.35);font:italic 700 14px/1 Saira,sans-serif;text-transform:uppercase}
+.status i{width:9px;height:9px;border-radius:50%;background:#777}
+.status.open i{background:#22c55e;box-shadow:0 0 10px #22c55e}
+.status.closed i{background:var(--red);box-shadow:0 0 10px var(--red)}
+ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);background:var(--panel);border-top:3px solid var(--red)}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);font-size:16px}
+li:last-child{border-bottom:0}
+li b{font:italic 700 16px/1.2 Saira,sans-serif;text-transform:uppercase;text-align:left}
+li span{white-space:nowrap;color:#e7e7e7}
+li.off span{color:var(--mute)}
+li.today{background:linear-gradient(90deg,rgba(227,6,19,.35),rgba(227,6,19,.08));box-shadow:inset 4px 0 0 var(--red)}
+li.today b::after{content:"hoje";margin-left:8px;padding:2px 6px;font:italic 700 10px/1 Saira,sans-serif;background:var(--red);color:#fff;vertical-align:2px}
+.acts{display:grid;gap:10px;margin-top:22px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font:italic 800 16px/1 Saira,sans-serif;text-transform:uppercase;transform:skewX(-6deg)}
+.btn>*{transform:skewX(6deg)}
+.btn.main{background:linear-gradient(90deg,var(--red),#ff2a35);border-color:var(--red)}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.btn svg{width:22px;height:22px}
+.note{margin-top:16px;color:var(--mute);font-size:13.5px}
+footer{text-align:center;color:#f0c9cc;font-size:13px;padding:14px 16px 22px}
+</style>
+</head>
+<body>
+<div class="flag"></div><div class="top"></div>
+<main>
+  <a href="/links/" aria-label="Voltar para a página de links"><img class="logo" src="/links/logo.png" alt="Matheus Motos" width="1064" height="480"></a>
+  <h1>Horário de funcionamento</h1>
+  <div class="status" id="status" role="status"><i></i><span>Rua das Açucenas, 1895a · Americana-SP</span></div>
+  <ul id="dias"></ul>
+  <div class="acts">
+    <a class="btn main" href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x94c899fc205122af:0xee9f97347f8ec01e?hl=pt" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Como chegar</span></a>
+    <a class="btn" href="/links/"><span>← Voltar</span></a>
+  </div>
+  <p class="note">Rua das Açucenas, 1895a · Parque Novo Mundo · Americana-SP</p>
+</main>
+<footer>© Matheus Motos · Motos, peças e manutenção</footer>
+<script>
+{
+/* ===== HORÁRIOS: [abre, fecha] em horas; null = fechado ===== */
+const DIAS = [
+  ["Domingo", null],
+  ["Segunda-feira", [9, 18]],
+  ["Terça-feira", [9, 18]],
+  ["Quarta-feira", [9, 18]],
+  ["Quinta-feira", [9, 18]],
+  ["Sexta-feira", [9, 18]],
+  ["Sábado", [9, 12]]
+];
+/* ============================================================ */
+const hh = h => String(h).padStart(2, "0") + "h";
+const ordem = [1, 2, 3, 4, 5, 6, 0];
+let dia = new Date().getDay(), hora = new Date().getHours() + new Date().getMinutes() / 60;
+try {
+  const p = new Intl.DateTimeFormat("en-US", {timeZone: "America/Sao_Paulo", weekday: "short", hour: "numeric", minute: "numeric", hour12: false}).formatToParts(new Date());
+  const g = t => (p.find(x => x.type === t) || {}).value;
+  dia = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday"));
+  hora = (+g("hour") % 24) + (+g("minute")) / 60;
+} catch (e) {}
+document.getElementById("dias").innerHTML = ordem.map(i => {
+  const [nome, h] = DIAS[i];
+  return '<li class="' + (h ? "" : "off ") + (i === dia ? "today" : "") + '"><b>' + nome + '</b><span>' + (h ? hh(h[0]) + " às " + hh(h[1]) : "Fechado") + '</span></li>';
+}).join("");
+const st = document.getElementById("status"), h = DIAS[dia] && DIAS[dia][1];
+const aberto = h && hora >= h[0] && hora < h[1];
+st.classList.add(aberto ? "open" : "closed");
+st.querySelector("span").textContent = aberto ? "Aberto agora · fecha às " + hh(h[1]) : "Fechado agora";
+}
+</script>
+</body>
+</html>
