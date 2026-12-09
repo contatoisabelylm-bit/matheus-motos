@@ -53,9 +53,9 @@ if (g) {
 
 /* funil de atendimento: 4 perguntas e a mensagem pronta no WhatsApp certo */
 document.querySelectorAll(".fx").forEach(fx => {
-  const ROT = {compra: "Comprar uma moto", manut: "Manutenção", peca: "Peça"};
+  const ROT = {compra: "Comprar uma moto", manut: "Conserto", peca: "Peça"};
   const passos = o => [
-    {k: "o", q: "O que você precisa?", ops: [["compra", "Quero comprar uma moto"], ["manut", "Minha moto precisa de manutenção"], ["peca", "Preciso de uma peça"]]},
+    {k: "o", q: "O que você precisa?", ops: [["compra", "Quero comprar uma moto"], ["manut", "Minha moto precisa de conserto"], ["peca", "Preciso de uma peça"]]},
     o === "compra"
       ? {k: "m", q: "Que tipo de moto você procura?", ops: ["Moto", "Motoneta", "Ainda não sei, quero ajuda"]}
       : {k: "m", q: "Qual a marca da sua moto?", ops: ["Shineray", "Honda", "Yamaha", "Outra marca"]},
