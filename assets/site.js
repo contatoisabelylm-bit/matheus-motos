@@ -50,3 +50,61 @@ if (g) {
   }
 }
 }
+
+/* funil de atendimento: 4 perguntas e a mensagem pronta no WhatsApp certo */
+document.querySelectorAll(".fx").forEach(fx => {
+  const ROT = {compra: "Comprar uma moto", manut: "Manutenção", peca: "Peça"};
+  const passos = o => [
+    {k: "o", q: "O que você precisa?", ops: [["compra", "Quero comprar uma moto"], ["manut", "Minha moto precisa de manutenção"], ["peca", "Preciso de uma peça"]]},
+    o === "compra"
+      ? {k: "m", q: "Que tipo de moto você procura?", ops: ["Moto", "Motoneta", "Ainda não sei, quero ajuda"]}
+      : {k: "m", q: "Qual a marca da sua moto?", ops: ["Shineray", "Honda", "Yamaha", "Outra marca"]},
+    o === "compra" ? {k: "d", q: "Como pretende pagar?", ops: ["À vista", "Parcelado", "Quero fazer uma simulação"]}
+      : o === "peca" ? {k: "d", q: "Qual peça?", ops: ["Freio", "Relação (corrente, coroa e pinhão)", "Elétrica ou bateria", "Pneu", "Outra peça"]}
+      : {k: "d", q: "O que está acontecendo?", ops: ["Revisão ou troca de óleo", "Freio", "Barulho ou falha", "Elétrica ou não liga", "Outra coisa"]},
+    {k: "u", q: "Pra quando você precisa?", ops: ["O quanto antes", "Essa semana", "Só pesquisando por enquanto"]}
+  ];
+  const body = fx.querySelector(".fx-body"), bar = fx.querySelector(".fx-bar i"), st = fx.querySelector(".fx-step");
+  const r = {}; let i = 0;
+  if (fx.dataset.start) { r.o = fx.dataset.start; i = 1; }
+  const esc = t => t.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+  const draw = () => {
+    const P = passos(r.o), tot = P.length + 1;
+    bar.style.width = Math.round(i / P.length * 100) + "%";
+    if (i < P.length) {
+      const p = P[i];
+      st.textContent = "Passo " + (i + 1) + " de " + P.length;
+      body.innerHTML = '<p class="fx-q">' + p.q + '</p><div class="fx-ops">' +
+        p.ops.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return '<button type="button" class="fx-op" data-v="' + esc(v) + '">' + esc(t) + "</button>"; }).join("") +
+        "</div>" + (i ? '<button type="button" class="fx-back">← Voltar</button>' : "");
+      body.querySelectorAll(".fx-op").forEach(b => b.onclick = () => { r[p.k] = b.dataset.v; i++; draw(); });
+    } else {
+      st.textContent = "Pronto! Confira e envie";
+      const compra = r.o === "compra";
+      body.innerHTML = '<p class="fx-q">Tudo certo! 🏁</p><ul class="fx-sum">' +
+        "<li><b>Preciso de</b>" + ROT[r.o] + "</li>" +
+        "<li><b>" + (compra ? "Tipo" : "Moto") + "</b>" + esc(r.m) + "</li>" +
+        "<li><b>" + (compra ? "Pagamento" : r.o === "peca" ? "Peça" : "Problema") + "</b>" + esc(r.d) + "</li>" +
+        "<li><b>Pra quando</b>" + esc(r.u) + "</li></ul>" +
+        '<label class="fx-lab">' + (compra ? "Quer contar mais alguma coisa? (opcional)" : "Modelo e ano da moto (opcional)") +
+        '<input class="fx-in" type="text" maxlength="80" placeholder="' + (compra ? "Ex.: até 15 mil, cor preta" : "Ex.: Shineray Jet 50, 2022") + '"></label>' +
+        '<a class="btn red fx-go" target="_blank" rel="noopener"><span>Enviar no WhatsApp</span></a>' +
+        '<p class="mute fx-to">Vai para o WhatsApp ' + (r.o === "manut" ? "da oficina" : "de vendas") + '.</p>' +
+        '<button type="button" class="fx-back">← Voltar</button>';
+      const go = body.querySelector(".fx-go"), inp = body.querySelector(".fx-in");
+      const link = () => {
+        const extra = inp.value.trim();
+        const msg = "Olá, Matheus Motos! Vim pelo site.\n" +
+          "• Preciso de: " + ROT[r.o] + "\n" +
+          "• " + (compra ? "Tipo" : "Moto") + ": " + r.m + (extra && !compra ? " (" + extra + ")" : "") + "\n" +
+          "• " + (compra ? "Pagamento" : r.o === "peca" ? "Peça" : "Problema") + ": " + r.d + "\n" +
+          "• Pra quando: " + r.u + (extra && compra ? "\n• Obs.: " + extra : "");
+        go.href = "https://wa.me/" + (r.o === "manut" ? fx.dataset.waM : fx.dataset.waV) + "?text=" + encodeURIComponent(msg);
+      };
+      inp.oninput = link; link();
+    }
+    const back = body.querySelector(".fx-back");
+    if (back) back.onclick = () => { i--; if (i === 0) delete r.o; draw(); };
+  };
+  draw();
+});
