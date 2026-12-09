@@ -199,3 +199,29 @@ footer.foot{background:#6a040c;color:#f6d5d8;padding:30px 0 36px;font-size:15px}
   .fx-q{font-size:19px}
   .fx-op{min-height:50px;font-size:15px}
 }
+
+/* abas: as 5 cabem inteiras até em celular de 360px, com área de toque maior */
+@media(max-width:920px){
+  .menu{justify-content:space-between}
+  .menu a{padding:13px 10px 11px}
+}
+@media(max-width:420px){
+  .menu{padding:0 8px}
+  .menu a{padding:13px 6px 11px;font-size:13.5px}
+}
+
+/* faixa final com os botões + quiz numa janela por cima */
+.final2{background:linear-gradient(180deg,var(--bg) 0,#3a0206 100%);padding:clamp(40px,7vw,64px) 0}
+.final2 h2{margin-bottom:4px}
+.final2 .start{max-width:560px}
+.fx-dlg{padding:0;border:0;background:transparent;width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);margin:auto;overflow:visible;color:var(--ink)}
+.fx-dlg::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(3px)}
+.fx-dlg .fx{position:relative;max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.fx-x{position:absolute;top:8px;right:10px;width:44px;height:44px;background:none;border:0;color:var(--mute);font:400 34px/1 Saira,sans-serif;cursor:pointer}
+.fx-x:hover{color:#fff}
+.fx-dlg .fx-head{padding-right:40px}
+html.fx-on{overflow:hidden}
+.fx-dlg[open]{animation:fxin .22s ease-out}
+@keyframes fxin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fx-dlg[open]{animation:none}}
+.start.one{margin:22px 0 0;max-width:460px}

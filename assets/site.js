@@ -51,8 +51,10 @@ if (g) {
 }
 }
 
-/* funil de atendimento: 4 perguntas e a mensagem pronta no WhatsApp certo */
-document.querySelectorAll(".fx").forEach(fx => {
+/* funil de atendimento: abre numa janela por cima da página, a partir dos botões com data-fx */
+const dlg = document.querySelector(".fx-dlg");
+if (dlg) {
+  const fx = dlg.querySelector(".fx");
   const ROT = {compra: "Comprar uma moto", manut: "Conserto", peca: "Peça"};
   const passos = o => [
     {k: "o", q: "O que você precisa?", ops: [["compra", "Quero comprar uma moto"], ["manut", "Minha moto precisa de conserto"], ["peca", "Preciso de uma peça"]]},
@@ -65,11 +67,10 @@ document.querySelectorAll(".fx").forEach(fx => {
     {k: "u", q: "Pra quando você precisa?", ops: ["O quanto antes", "Essa semana", "Só pesquisando por enquanto"]}
   ];
   const body = fx.querySelector(".fx-body"), bar = fx.querySelector(".fx-bar i"), st = fx.querySelector(".fx-step");
-  const r = {}; let i = 0;
-  if (fx.dataset.start) { r.o = fx.dataset.start; i = 1; }
+  let r = {}, i = 0;
   const esc = t => t.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
   const draw = () => {
-    const P = passos(r.o), tot = P.length + 1;
+    const P = passos(r.o);
     bar.style.width = Math.round(i / P.length * 100) + "%";
     if (i < P.length) {
       const p = P[i];
@@ -106,5 +107,16 @@ document.querySelectorAll(".fx").forEach(fx => {
     const back = body.querySelector(".fx-back");
     if (back) back.onclick = () => { i--; if (i === 0) delete r.o; draw(); };
   };
-  draw();
-});
+  const open = start => {
+    r = {}; i = 0;
+    if (start) { r.o = start; i = 1; }
+    draw();
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    document.documentElement.classList.add("fx-on");
+  };
+  const close = () => { dlg.close ? dlg.close() : dlg.removeAttribute("open"); };
+  dlg.addEventListener("close", () => document.documentElement.classList.remove("fx-on"));
+  fx.querySelector(".fx-x").onclick = close;
+  dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
+  document.querySelectorAll("[data-fx]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); open(a.dataset.fx); }));
+}
