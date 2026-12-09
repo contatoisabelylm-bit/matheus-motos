@@ -125,6 +125,7 @@ footer p{margin:0}
   <symbol id="i-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3.6 17.4a1.9 1.9 0 0 0 2.7 2.7l5.8-5.8a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.3-.4-.4-2.3 2.4-2.4z"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8" stroke-linecap="round"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
   <symbol id="i-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
 </defs></svg>
 
@@ -138,7 +139,8 @@ const LINKS = [
    url:"https://wa.me/5519995892756?text="+encodeURIComponent("Olá, Matheus Motos! Vim pela página de links e quero saber sobre motos e peças.")},
   {t:"WhatsApp · Manutenção", s:"(19) 99347-3116 · oficina", ic:"tool",
    url:"https://wa.me/5519993473116?text="+encodeURIComponent("Olá, Matheus Motos! Vim pela página de links e quero agendar uma manutenção.")},
-  {t:"Instagram", s:"@abner.matheusmotos", ic:"ig", url:"https://www.instagram.com/abner.matheusmotos/"}
+  {t:"Instagram", s:"@abner.matheusmotos", ic:"ig", url:"https://www.instagram.com/abner.matheusmotos/"},
+  {t:"Localização", s:"Como chegar · Americana-SP", ic:"pin", url:"https://www.google.com/maps/place//data=!4m2!3m1!1s0x94c899fc205122af:0xee9f97347f8ec01e?entry=s&sa=X&ved=2ahUKEwiug-vtkcCYAxU3qpUCHXYEO2QQ4kB6BAgjEAA&hl=pt&g_ep=Eg1tbF8yMDI2MTIwMV8wIOC7DCoASAJQAg%3D%3D"}
 ];
 /* ================================================================== */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
