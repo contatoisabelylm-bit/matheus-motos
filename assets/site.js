@@ -61,7 +61,7 @@ if (dlg) {
     o === "compra"
       ? {k: "m", q: "Que tipo de moto você procura?", ops: ["Moto", "Motoneta", "Ainda não sei, quero ajuda"]}
       : {k: "m", q: "Qual a marca da sua moto?", ops: ["Shineray", "Honda", "Yamaha", "Outra marca"]},
-    o === "compra" ? {k: "d", q: "Como pretende pagar?", ops: ["À vista", "Parcelado", "Quero fazer uma simulação"]}
+    o === "compra" ? {k: "d", q: "Como pretende pagar?", ops: ["À vista", "Cartão em até 12x", "Financiamento em até 48x", "Quero fazer uma simulação"]}
       : o === "peca" ? {k: "d", q: "Qual peça?", ops: ["Freio", "Relação (corrente, coroa e pinhão)", "Elétrica ou bateria", "Pneu", "Outra peça"]}
       : {k: "d", q: "O que está acontecendo?", ops: ["Revisão ou troca de óleo", "Freio", "Barulho ou falha", "Elétrica ou não liga", "Outra coisa"]},
     {k: "u", q: "Pra quando você precisa?", ops: ["O quanto antes", "Essa semana", "Só pesquisando por enquanto"]}
