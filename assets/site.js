@@ -41,10 +41,6 @@ const MM = (() => {
 document.querySelectorAll('a[href*="wa.me/"]').forEach(a => a.addEventListener("click", () => {
   if (a.classList.contains("fx-go")) return;
   MM.envia("whatsapp", a);
-  try {
-    const u = new URL(a.href), t = u.searchParams.get("text") || "Olá, Matheus Motos! Vim pelo site.";
-    if (!/\nRef: /.test(t)) { u.searchParams.set("text", t + "\n\n" + MM.ref(a)); a.href = u.toString(); }
-  } catch (e) {}
 }));
 
 {
@@ -148,8 +144,7 @@ if (dlg) {
           "• Preciso de: " + ROT[r.o] + "\n" +
           "• " + (compra ? "Tipo" : "Moto") + ": " + r.m + (extra && !compra ? " (" + extra + ")" : "") + "\n" +
           "• " + (compra ? "Pagamento" : r.o === "peca" ? "Peça" : "Problema") + ": " + r.d + "\n" +
-          "• Pra quando: " + r.u + (extra && compra ? "\n• Obs.: " + extra : "") +
-          "\n\n" + MM.ref(origemBtn);
+          "• Pra quando: " + r.u + (extra && compra ? "\n• Obs.: " + extra : "");
         go.href = "https://wa.me/" + (r.o === "manut" ? fx.dataset.waM : fx.dataset.waV) + "?text=" + encodeURIComponent(msg);
       };
       inp.oninput = link; link();
