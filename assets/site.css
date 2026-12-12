@@ -225,3 +225,6 @@ html.fx-on{overflow:hidden}
 @keyframes fxin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.fx-dlg[open]{animation:none}}
 .start.one{margin:22px 0 0;max-width:460px}
+
+/* subtítulo do título principal da página inicial */
+.hero .sub{font:italic 800 clamp(17px,2.2vw,24px)/1.25 Saira,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#e6e6e6;margin:10px 0 0}
