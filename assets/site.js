@@ -1,3 +1,52 @@
+/* rastreamento de origem: de onde o cliente veio e em qual botão tocou, anotado no fim da mensagem do WhatsApp */
+const MM = (() => {
+  let origem = "";
+  try { origem = sessionStorage.getItem("mm_origem") || ""; } catch (e) {}
+  if (!origem) {
+    const q = new URLSearchParams(location.search);
+    const utm = [q.get("utm_source"), q.get("utm_medium"), q.get("utm_campaign")].filter(Boolean).join("/");
+    if (q.get("gclid")) origem = "google-anuncio";
+    else if (q.get("fbclid")) origem = "instagram/facebook";
+    else if (utm) origem = utm;
+    else {
+      let h = "";
+      try { h = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) {}
+      if (!h || h.endsWith("matheusmotos.com")) origem = h ? "site" : "direto";
+      else if (/google\./.test(h)) origem = "google";
+      else if (/instagram\.|l\.instagram/.test(h)) origem = "instagram";
+      else if (/facebook\.|fb\./.test(h)) origem = "facebook";
+      else if (/bing\.|yahoo\.|duckduckgo/.test(h)) origem = "busca";
+      else if (/chatgpt|openai|perplexity|gemini|claude\.ai|copilot/.test(h)) origem = "ia";
+      else origem = h.replace(/^www\./, "");
+    }
+    try { sessionStorage.setItem("mm_origem", origem); } catch (e) {}
+  }
+  const seg = location.pathname.replace(/index\.html$/, "").split("/").filter(Boolean);
+  const pagina = seg.length ? (seg[0] === "dicas" && seg[1] ? "dica-" + seg[1] : seg[0]) : "inicio";
+  const lugar = el => !el ? "" : el.closest(".hero,.phead") ? "topo" : el.closest(".final2") ? "fim" : el.closest(".wa-float,.float") ? "botao-verde" : el.closest("header") ? "cabecalho" : el.closest("footer") ? "rodape" : "meio";
+  let sessao = "";
+  try { sessao = sessionStorage.getItem("mm_sessao") || ""; if (!sessao) { sessao = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("mm_sessao", sessao); } } catch (e) {}
+  const envia = (tipo, el, extra) => {
+    if (!/matheusmotos\.com$/.test(location.hostname)) return;
+    const dados = Object.assign({ tipo, pagina, lugar: lugar(el), origem, sessao }, extra || {});
+    try {
+      const corpo = new Blob([JSON.stringify(dados)], { type: "text/plain" });
+      if (!(navigator.sendBeacon && navigator.sendBeacon("/api/e", corpo))) fetch("/api/e", { method: "POST", body: corpo, keepalive: true });
+    } catch (e) {}
+  };
+  envia("visita", null);
+  return { ref: el => "Ref: " + [pagina, lugar(el), origem].filter(Boolean).join(" · "), envia };
+})();
+/* todo link direto pro WhatsApp também leva a referência */
+document.querySelectorAll('a[href*="wa.me/"]').forEach(a => a.addEventListener("click", () => {
+  if (a.classList.contains("fx-go")) return;
+  MM.envia("whatsapp", a);
+  try {
+    const u = new URL(a.href), t = u.searchParams.get("text") || "Olá, Matheus Motos! Vim pelo site.";
+    if (!/\nRef: /.test(t)) { u.searchParams.set("text", t + "\n\n" + MM.ref(a)); a.href = u.toString(); }
+  } catch (e) {}
+}));
+
 {
 /* abas do celular: deixa a aba atual visível */
 const cur = document.querySelector('.menu a[aria-current="page"]');
@@ -67,7 +116,7 @@ if (dlg) {
     {k: "u", q: "Pra quando você precisa?", ops: ["O quanto antes", "Essa semana", "Só pesquisando por enquanto"]}
   ];
   const body = fx.querySelector(".fx-body"), bar = fx.querySelector(".fx-bar i"), st = fx.querySelector(".fx-step");
-  let r = {}, i = 0;
+  let r = {}, i = 0, origemBtn = null;
   const esc = t => t.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
   const draw = () => {
     const P = passos(r.o);
@@ -99,10 +148,12 @@ if (dlg) {
           "• Preciso de: " + ROT[r.o] + "\n" +
           "• " + (compra ? "Tipo" : "Moto") + ": " + r.m + (extra && !compra ? " (" + extra + ")" : "") + "\n" +
           "• " + (compra ? "Pagamento" : r.o === "peca" ? "Peça" : "Problema") + ": " + r.d + "\n" +
-          "• Pra quando: " + r.u + (extra && compra ? "\n• Obs.: " + extra : "");
+          "• Pra quando: " + r.u + (extra && compra ? "\n• Obs.: " + extra : "") +
+          "\n\n" + MM.ref(origemBtn);
         go.href = "https://wa.me/" + (r.o === "manut" ? fx.dataset.waM : fx.dataset.waV) + "?text=" + encodeURIComponent(msg);
       };
       inp.oninput = link; link();
+      go.addEventListener("click", () => MM.envia("lead", origemBtn, { quer: ROT[r.o], moto: r.m, detalhe: r.d, urgencia: r.u }));
     }
     const back = body.querySelector(".fx-back");
     if (back) back.onclick = () => { i--; if (i === 0) delete r.o; draw(); };
@@ -118,5 +169,5 @@ if (dlg) {
   dlg.addEventListener("close", () => document.documentElement.classList.remove("fx-on"));
   fx.querySelector(".fx-x").onclick = close;
   dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
-  document.querySelectorAll("[data-fx]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); open(a.dataset.fx); }));
+  document.querySelectorAll("[data-fx]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); origemBtn = a; MM.envia("abriu_quiz", a, { quer: a.dataset.fx }); open(a.dataset.fx); }));
 }
